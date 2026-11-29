@@ -20,9 +20,3 @@ def load_cloud_criteria() -> list[GaiaXCriterion]:
 
 criteria = load_cloud_criteria()
 print(f"Total criteria: {len(criteria)}")
-
-for criterion in criteria[:3]:
-    print(criterion.id)
-    print(criterion.criterion)
-    print(criterion.permissible_standards)
-    print("-------------------")
