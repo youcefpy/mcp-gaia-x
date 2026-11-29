@@ -1,0 +1,7 @@
+{
+  "@context": {
+    "@vocab": "https://example.org/gaiax/"
+  },
+  "@id": "https://example.org/service/2",
+  "@type": "SelfDescription"
+}

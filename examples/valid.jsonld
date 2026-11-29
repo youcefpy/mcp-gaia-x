@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "@vocab": "https://example.org/gaiax/",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@id": "https://example.org/service/1",
+  "@type": "SelfDescription",
+  "dct:title": "Example data service"
+}

@@ -1,7 +1,7 @@
 [project]
 name = "mcp-gaia-x"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP server for JSON-LD and SHACL validation of Gaia-X self-descriptions"
 readme = "README.md"
 authors = [
     { name = "Youcef", email = "youcefboutiche@hotmail.fr" }
@@ -12,8 +12,16 @@ dependencies = [
     "fastmcp>=4.2.6",
     "httpx>=0.29.0",
     "mcp[cli]>=2.3.0",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.2",
+    "pyshacl>=0.30.1",
+    "pytest>=9.2.0",
     "python-dotenv>=1.2.4",
+    "rdflib>=7.6.0",
 ]
+
+[dependency-groups]
+dev = ["pytest>=8.3.0"]
 
 [project.scripts]
 mcp-gaia-x = "mcp_gaia_x:main"
