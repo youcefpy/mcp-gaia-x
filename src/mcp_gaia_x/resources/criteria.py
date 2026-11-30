@@ -4,7 +4,8 @@ from mcp_gaia_x.services.criteria_loader import (
     load_assessment_method_criterion,
     load_cloud_criteria,
     load_data_exchenge_criteria,
-    load_digital_services_criteria
+    load_digital_services_criteria,
+    load_criteria_participent,
 )
 
 criteria = load_cloud_criteria()
@@ -71,6 +72,27 @@ def get_criterion_digital_services(criterion_id: str) -> dict | None:
         (
             item
             for item in load_digital_services_criteria()
+            if item.id == criterion_id
+        ),
+        None,
+    )
+    return criterion.model_dump() if criterion is not None else None
+
+
+def get_all_criteria_participant() -> list[dict]:
+    """Return all published Gaia-X participant criteria."""
+    return [
+        criterion.model_dump()
+        for criterion in load_criteria_participent()
+    ]
+
+
+def get_criterion_participant(criterion_id: str) -> dict | None:
+    """Return one participant criterion by its Gaia-X criterion ID."""
+    criterion = next(
+        (
+            item
+            for item in load_criteria_participent()
             if item.id == criterion_id
         ),
         None,

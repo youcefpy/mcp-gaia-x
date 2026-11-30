@@ -53,6 +53,18 @@ def load_digital_services_criteria()-> list[GaiaXCriterion]:
 
 
 @lru_cache(maxsize=1)
+def load_criteria_participent()-> list[GaiaXCriterion]:
+    """Fetch and parse the published Gaia-X participant criteria on demand."""
+    response = httpx.get(url_criterion("criteria_participant.md"), timeout=30)
+    response.raise_for_status()
+
+    criteria = extract_criteria(response.text)
+    if not criteria:
+        raise ValueError("No participant criteria could be parsed from the published document")
+    return criteria
+
+
+@lru_cache(maxsize=1)
 def load_assessment_method_criterion() -> list[GaiaXAssessmentMethod]:
     """Fetch and parse the published cloud-service criteria on demand."""
     response = httpx.get(url_criterion("criteria_assessment_methods.md"), timeout=30)
