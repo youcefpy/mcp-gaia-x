@@ -6,8 +6,10 @@ from mcp_gaia_x.resources.compliance import compliance_criteria
 from mcp_gaia_x.resources.criteria import (
     get_all_criteria_assessment_method,
     get_all_criteria_cloud_services,
+    get_all_criteria_data_exchange_services,
     get_criteria_assessment_method,
     get_criterion_cloud_services,
+    get_criterion_data_exchange_services,
 )
 from mcp_gaia_x.resources.metadata import metadata
 from mcp_gaia_x.resources.shapes import shacl_shapes
@@ -21,15 +23,54 @@ from mcp_gaia_x.tools.validation import validate_self_description
 
 mcp = FastMCP("Gaia-X Compliance Validator")
 
-# resource criteria
-mcp.resource(uri="gaiax://criteria/cloud-services")(get_all_criteria_cloud_services)
-mcp.resource(uri="gaiax://criteria/cloud-services/{criterion_id}")(get_criterion_cloud_services)
-mcp.resource(uri="gaiax://criteria/assessment-method")(get_all_criteria_assessment_method)
-mcp.resource(uri="gaiax://criteria/assessment-method/{assessment}")(get_criteria_assessment_method)
-# resource compliance
-mcp.resource(uri="gaiax://compliance/criteria")(compliance_criteria)
-mcp.resource(uri="gaiax://shapes/active")(shacl_shapes)
-mcp.resource(uri="gaiax://metadata")(metadata)
+# Criteria resources
+mcp.resource(
+    uri="gaiax://criteria/cloud-services",
+    name="Cloud service criteria",
+    description="List all published Gaia-X criteria for cloud services.",
+)(get_all_criteria_cloud_services)
+mcp.resource(
+    uri="gaiax://criteria/cloud-services/{criterion_id}",
+    name="Cloud service criterion",
+    description="Get one cloud-service criterion by its Gaia-X criterion ID.",
+)(get_criterion_cloud_services)
+mcp.resource(
+    uri="gaiax://criteria/data-exchange-services",
+    name="Data exchange criteria",
+    description="List all published Gaia-X criteria for data-exchange services.",
+)(get_all_criteria_data_exchange_services)
+mcp.resource(
+    uri="gaiax://criteria/data-exchange-services/{criterion_id}",
+    name="Data exchange criterion",
+    description="Get one data-exchange criterion by its Gaia-X criterion ID.",
+)(get_criterion_data_exchange_services)
+mcp.resource(
+    uri="gaiax://criteria/assessment-method",
+    name="Assessment methods",
+    description="List the published Gaia-X assessment method descriptions.",
+)(get_all_criteria_assessment_method)
+mcp.resource(
+    uri="gaiax://criteria/assessment-method/{assessment}",
+    name="Assessment method",
+    description="Get an assessment method by its section title.",
+)(get_criteria_assessment_method)
+
+# Compliance resources
+mcp.resource(
+    uri="gaiax://compliance/criteria",
+    name="Compliance criteria document",
+    description="Return the bundled versioned compliance criteria document as JSON.",
+)(compliance_criteria)
+mcp.resource(
+    uri="gaiax://shapes/active",
+    name="Active SHACL shapes",
+    description="Return the active SHACL validation shapes in Turtle format.",
+)(shacl_shapes)
+mcp.resource(
+    uri="gaiax://metadata",
+    name="Server metadata",
+    description="Return server metadata and the active criteria and shapes versions.",
+)(metadata)
 
 
 # tools criterion
@@ -40,7 +81,6 @@ mcp.tool()(get_compliance_report)
 #tools
 mcp.tool()(validate_self_description)
 mcp.tool()(explain_validation_results)
-mcp.tool()(analyze_service)
 
 # prompt
 mcp.prompt()(lambda: AUDIT_PROMPT)
