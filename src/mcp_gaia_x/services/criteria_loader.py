@@ -39,6 +39,19 @@ def load_data_exchenge_criteria()-> list[GaiaXCriterion]:
         raise ValueError("No data-exchange criteria could be parsed from the published document")
     return criteria
 
+
+@lru_cache(maxsize=1)
+def load_digital_services_criteria()-> list[GaiaXCriterion]:
+    """Fetch and parse the published criteria digital services on demand."""
+    response = httpx.get(url_criterion("criteria_digital_services.md"), timeout=30)
+    response.raise_for_status()
+
+    criteria = extract_criteria(response.text)
+    if not criteria:
+        raise ValueError("No digital-services criteria could be parsed from the published document")
+    return criteria
+
+
 @lru_cache(maxsize=1)
 def load_assessment_method_criterion() -> list[GaiaXAssessmentMethod]:
     """Fetch and parse the published cloud-service criteria on demand."""

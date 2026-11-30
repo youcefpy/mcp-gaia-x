@@ -7,9 +7,11 @@ from mcp_gaia_x.resources.criteria import (
     get_all_criteria_assessment_method,
     get_all_criteria_cloud_services,
     get_all_criteria_data_exchange_services,
+    get_all_criteria_digital_services,
     get_criteria_assessment_method,
     get_criterion_cloud_services,
     get_criterion_data_exchange_services,
+    get_criterion_digital_services,
 )
 from mcp_gaia_x.resources.metadata import metadata
 from mcp_gaia_x.resources.shapes import shacl_shapes
@@ -44,6 +46,16 @@ mcp.resource(
     name="Data exchange criterion",
     description="Get one data-exchange criterion by its Gaia-X criterion ID.",
 )(get_criterion_data_exchange_services)
+mcp.resource(
+    uri="gaiax://criteria/digital-services",
+    name="Digital services criteria",
+    description="List all published Gaia-X criteria for digital services.",
+)(get_all_criteria_digital_services)
+mcp.resource(
+    uri="gaiax://criteria/digital-services/{criterion_id}",
+    name="Digital service criterion",
+    description="Get one digital-service criterion by its Gaia-X criterion ID.",
+)(get_criterion_digital_services)
 mcp.resource(
     uri="gaiax://criteria/assessment-method",
     name="Assessment methods",
