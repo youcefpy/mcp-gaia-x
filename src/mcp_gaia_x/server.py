@@ -24,6 +24,7 @@ from mcp_gaia_x.tools.analyze_service import (
 )
 from mcp_gaia_x.tools.explanation import explain_validation_results
 from mcp_gaia_x.tools.validation import validate_self_description
+from mcp_gaia_x.tools.vc import fetch_gaiax_vc, validate_gaiax_vc
 
 mcp = FastMCP("Gaia-X Compliance Validator")
 
@@ -105,6 +106,8 @@ mcp.tool()(get_compliance_report)
 #tools
 mcp.tool()(validate_self_description)
 mcp.tool()(explain_validation_results)
+mcp.tool()(validate_gaiax_vc)
+mcp.tool()(fetch_gaiax_vc)
 
 # prompt
 mcp.prompt()(lambda: AUDIT_PROMPT)

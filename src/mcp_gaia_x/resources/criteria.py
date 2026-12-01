@@ -3,9 +3,9 @@
 from mcp_gaia_x.services.criteria_loader import (
     load_assessment_method_criterion,
     load_cloud_criteria,
+    load_criteria_participent,
     load_data_exchenge_criteria,
     load_digital_services_criteria,
-    load_criteria_participent,
 )
 
 criteria = load_cloud_criteria()
