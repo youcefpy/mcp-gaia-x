@@ -110,4 +110,7 @@ mcp.tool()(validate_gaiax_vc)
 mcp.tool()(fetch_gaiax_vc)
 
 # prompt
-mcp.prompt()(lambda: AUDIT_PROMPT)
+def lambda_handler():
+    return AUDIT_PROMPT
+
+mcp.prompt()(lambda_handler)

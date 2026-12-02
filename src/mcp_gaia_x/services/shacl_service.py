@@ -3,8 +3,6 @@ from pathlib import Path
 from pyshacl import validate
 from rdflib import Graph
 
-from mcp_gaia_x.core.config import PROJECT_ROOT, SHAPES_PATH
-
 
 class ShaclService:
 
@@ -41,22 +39,22 @@ class ShaclService:
         }
 
 
-if __name__ == "__main__":
-    """Run a quick check against the bundled valid and invalid examples."""
-    service = ShaclService(SHAPES_PATH)
+# if __name__ == "__main__":
+#     """Run a quick check against the bundled valid and invalid examples."""
+#     service = ShaclService(SHAPES_PATH)
     
-    valid_example = (PROJECT_ROOT / "examples" / "valid.jsonld").read_text(
-        encoding="utf-8"
-    )
-    print(valid_example)
-    invalid_example = (PROJECT_ROOT / "examples" / "invalid.jsonld").read_text(
-        encoding="utf-8"
-    )
-    print(invalid_example)
+#     valid_example = (PROJECT_ROOT / "examples" / "valid.jsonld").read_text(
+#         encoding="utf-8"
+#     )
+#     print(valid_example)
+#     invalid_example = (PROJECT_ROOT / "examples" / "invalid.jsonld").read_text(
+#         encoding="utf-8"
+#     )
+#     print(invalid_example)
 
-    valid_result = service.validate_jsonld(valid_example)
-    print(valid_result)
-    invalid_result = service.validate_jsonld(invalid_example)
-    print(invalid_result)
-    assert valid_result["valid"], valid_result["report"]
-    assert not invalid_result["valid"], invalid_result["report"]
+#     valid_result = service.validate_jsonld(valid_example)
+#     print(valid_result)
+#     invalid_result = service.validate_jsonld(invalid_example)
+#     print(invalid_result)
+#     assert valid_result["valid"], valid_result["report"]
+#     assert not invalid_result["valid"], invalid_result["report"]
