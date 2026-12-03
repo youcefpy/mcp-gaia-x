@@ -1,0 +1,12 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix gx: <https://example.org/gaiax/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+gx:SelfDescriptionShape
+    a sh:NodeShape ;
+    sh:targetClass gx:SelfDescription ;
+    sh:property [
+        sh:path dct:title ;
+        sh:minCount 1 ;
+        sh:message "A self-description must include a title." ;
+    ] .

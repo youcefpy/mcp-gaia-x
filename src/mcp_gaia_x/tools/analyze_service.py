@@ -89,6 +89,8 @@ def _assess_criterion(criterion: GaiaXCriterion, assessments: dict) -> dict:
                 f"choose from {', '.join(sorted(_ALLOWED_STATUSES))}"
             )
         evidence = supplied.get("evidence")
+        if "evidence" not in supplied:
+            evidence = {key: value for key, value in supplied.items() if key != "status"}
     elif supplied is None:
         status = "not_assessed"
         evidence = None
