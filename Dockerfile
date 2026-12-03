@@ -1,19 +1,19 @@
-# Use an official Python runtime as a parent image
 FROM python:3.14-slim
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Set the working directory in the container
 WORKDIR /app
 
-COPY ./pyproject.toml .
+# Copy only dependency metadata first
+COPY pyproject.toml uv.lock ./
 
-# Install uv with pip
-RUN pip install uv
+# Install dependencies without building the project itself
+RUN uv sync --frozen --no-install-project
 
-# sync packages
-RUN uv sync
-
-# Copy the current directory contents into the container at /usr/src/app
+# Now copy the source
 COPY . .
+
+# Install the project itself
+RUN uv sync --frozen
 
 # Make port 8000 available to the world outside this container (Optional, only for web apps)
 EXPOSE 8000
