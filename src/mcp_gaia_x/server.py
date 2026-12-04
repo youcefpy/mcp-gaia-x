@@ -99,18 +99,54 @@ mcp.resource(
 
 
 # tools criterion
-mcp.tool()(analyze_service)
-mcp.tool()(evaluate_criterion)
-mcp.tool()(get_compliance_report)
+mcp.tool(
+    description=(
+        "Compare supplied service assessments and evidence with the published Gaia-X "
+        "cloud criteria. Returns per-criterion statuses and an overall summary; it "
+        "does not verify evidence or make a legal determination."
+    )
+)(analyze_service)
+mcp.tool(
+    description=(
+        "Return the supplied status and evidence for one Gaia-X cloud criterion. "
+        "This tool does not independently verify the evidence."
+    )
+)(evaluate_criterion)
+mcp.tool(
+    description="Retrieve a compliance analysis report by its analysis ID from this server process."
+)(get_compliance_report)
 
 #tools
-mcp.tool()(validate_self_description)
-mcp.tool()(explain_validation_results)
-mcp.tool()(validate_gaiax_vc)
-mcp.tool()(fetch_gaiax_vc)
+mcp.tool(
+    description=(
+        "Validate an in-memory JSON-LD self-description against the active SHACL "
+        "shapes and return its conformance result and findings."
+    )
+)(validate_self_description)
+mcp.tool(
+    description="Summarize the conformance result and findings returned by self-description validation."
+)(explain_validation_results)
+mcp.tool(
+    description=(
+        "Check whether a Gaia-X Verifiable Credential has the expected structure. "
+        "This does not verify its proof signature or the truth of its claims."
+    )
+)(validate_gaiax_vc)
+mcp.tool(
+    description=(
+        "Fetch a Verifiable Credential from a URL and check its Gaia-X credential "
+        "structure. This does not verify its proof signature or the truth of its claims."
+    )
+)(fetch_gaiax_vc)
 
 # prompt
 def lambda_handler():
     return AUDIT_PROMPT
 
-mcp.prompt()(lambda_handler)
+mcp.prompt(
+    description=(
+        "Review a Gaia-X validation report, explain its findings using only the "
+        "report data, and suggest evidence to check next. Keep SHACL results "
+        "separate from legal or certification conclusions."
+    )
+)(lambda_handler)
