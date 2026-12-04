@@ -1,7 +1,7 @@
 import re
 import textwrap
 
-import yaml  # noqa: BLE001, RUF100
+import yaml  # type: ignore[import-untyped]
 
 from ..models.criteria import (
     GaiaXAdmonition,
