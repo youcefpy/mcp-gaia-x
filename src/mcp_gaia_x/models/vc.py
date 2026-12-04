@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from ..services.did_validator_checker import check_did_resolvability
+from ..services.jws_validator_checker import verify_jws
 from .did import DID
 
 
@@ -38,6 +39,16 @@ class VCProof(_VCBase):
     verification_method: DID | str = Field(alias="verificationMethod")
     jws: str
 
+    @field_validator("jws")
+    @classmethod
+    def check_validity_jws(cls, v: str, info: ValidationInfo) -> str:
+        # Retrieve the public key passed via context
+        public_key = info.context.get("public_key") if info.context else None
+        if not public_key:
+            raise ValueError("Missing 'public_key' in validation context")
+
+        verify_jws(token=v, public_key=public_key)
+        return v  # Always return the string 'v', not True!
 
 class GaiaXVerifiableCredential(_VCBase):
     context: list[str] = Field(alias="@context")
