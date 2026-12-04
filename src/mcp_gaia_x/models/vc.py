@@ -84,3 +84,5 @@ class GaiaXVerifiableCredential(_VCBase):
         if not check_did_resolvability(did_value):
             raise ValueError(f"invalid DID: {did_value}")
         return v
+
+
