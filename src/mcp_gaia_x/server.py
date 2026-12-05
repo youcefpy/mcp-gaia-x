@@ -153,7 +153,8 @@ mcp.tool(
     description=(
         "Check the structure of an in-memory Gaia-X Verifiable Presentation or one "
         "loaded from a JSON file, and return validation errors or a summary. "
-        "This does not verify signatures or access the network."
+        "This skips JWS signature verification; DID resolvability checks may contact "
+        "an external resolver."
     )
 )(vp_validate)
 

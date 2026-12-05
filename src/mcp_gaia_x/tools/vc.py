@@ -15,7 +15,10 @@ def validate_gaiax_vc(vc_json: str) -> dict:
         vc_json: The complete VC as a JSON string.
     """
     try:
-        vc = GaiaXVerifiableCredential.model_validate_json(vc_json)
+        vc = GaiaXVerifiableCredential.model_validate_json(
+            vc_json,
+            context={"skip_jws_validation": True},
+        )
     except ValidationError as e:
         return {
             "valid": False,

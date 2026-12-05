@@ -50,7 +50,10 @@ def vp_create(
     if id:
         vp["id"] = id
     try:
-        model = GaiaXVerifiablePresentation.model_validate(vp)
+        model = GaiaXVerifiablePresentation.model_validate(
+            vp,
+            context={"skip_jws_validation": True},
+        )
     except ValidationError as e:
         return {"ok": False, "errors": _errors(e)}
     dumped = model.model_dump(by_alias=True, exclude_none=True, mode="json")
@@ -61,9 +64,12 @@ def vp_create(
  
  
 def vp_validate(vp: dict | None = None, vp_path: str | None = None) -> dict:
-    """Validate the structure of a Verifiable Presentation (shape only: no signature check, no network)."""
+    """Validate VP structure without JWS verification; DID checks may contact a resolver."""
     try:
-        model = GaiaXVerifiablePresentation.model_validate(_load(vp, vp_path, "vp"))
+        model = GaiaXVerifiablePresentation.model_validate(
+            _load(vp, vp_path, "vp"),
+            context={"skip_jws_validation": True},
+        )
     except ValidationError as e:
         return {"valid": False, "errors": _errors(e)}
     return {"valid": True, "summary": _summary(model)}
@@ -71,5 +77,8 @@ def vp_validate(vp: dict | None = None, vp_path: str | None = None) -> dict:
 
 def vp_inspect(vp: dict | None = None, vp_path: str | None = None) -> dict:
     """Summarize a VP: holder, credential counts per type, issuers (read-only)."""
-    model = GaiaXVerifiablePresentation.model_validate(_load(vp, vp_path, "vp"))
+    model = GaiaXVerifiablePresentation.model_validate(
+        _load(vp, vp_path, "vp"),
+        context={"skip_jws_validation": True},
+    )
     return _summary(model)

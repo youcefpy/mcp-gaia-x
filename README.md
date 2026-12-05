@@ -34,7 +34,7 @@ Connect an MCP client to the server (`http://127.0.0.1:8000/mcp` locally), then 
 
 Replace the example criterion ID and evidence with values appropriate to your data. For validation calls, provide a complete document that meets the tool's input schema; the short examples above show the argument shape rather than guaranteed-valid credentials. SHACL results and the analysis report organize supplied data; they are not legal or certification decisions.
 
-**VC and VP validation note:** Embedded credentials are checked for DID resolvability, which can contact an external DID resolver. Proof-bearing credentials also require a public key in the Pydantic validation context, but the current VC and VP tool arguments do not accept that context. As a result, these tools may return a missing-public-key validation error for credentials that include a proof.
+**VC and VP validation note:** These tools check credential and presentation structure but skip JWS signature verification. DID resolvability checks can contact an external DID resolver. Direct Pydantic model validation still verifies JWS signatures when given a public key in its validation context.
 
 ### Resources
 

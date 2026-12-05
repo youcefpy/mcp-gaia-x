@@ -42,6 +42,10 @@ class VCProof(_VCBase):
     @field_validator("jws")
     @classmethod
     def check_validity_jws(cls, v: str, info: ValidationInfo) -> str:
+        # Structural validators may explicitly opt out of signature checking.
+        if info.context and info.context.get("skip_jws_validation"):
+            return v
+
         # Retrieve the public key passed via context
         public_key = info.context.get("public_key") if info.context else None
         if not public_key:

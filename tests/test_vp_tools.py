@@ -31,7 +31,7 @@ def _patch_valid_presentation(monkeypatch):
         received = None
 
         @classmethod
-        def model_validate(cls, data):
+        def model_validate(cls, data, **_kwargs):
             cls.received = data
             return _FakePresentation(data)
 
@@ -137,7 +137,7 @@ def test_vp_inspect_returns_summary(monkeypatch):
 def test_vp_create_returns_model_validation_errors(monkeypatch):
     class Model:
         @classmethod
-        def model_validate(cls, _data):
+        def model_validate(cls, _data, **_kwargs):
             class RequiredFieldModel(BaseModel):
                 required: str
 
