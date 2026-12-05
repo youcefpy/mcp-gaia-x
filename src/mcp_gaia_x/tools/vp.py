@@ -13,7 +13,11 @@ def _load(obj: dict[Any,Any] | list[dict[Any,Any]] | None, path: str | None, wha
     
     if obj is not None and path is not None:
         raise ValueError(f"provide only one of {what} or {what}_path")
-    return obj if obj is not None else json.loads(Path(path).read_text())
+    if obj is not None:
+        return obj
+    if path is None:
+        raise ValueError(f"provide {what} or {what}_path")
+    return json.loads(Path(path).read_text(encoding="utf-8"))
  
 def _errors(e: ValidationError) -> list[dict]:
     return [{"loc": ".".join(map(str, x["loc"])), "msg": x["msg"]} for x in e.errors()]
