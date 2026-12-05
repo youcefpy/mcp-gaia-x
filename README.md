@@ -97,3 +97,11 @@ Keep both processes running while the client is connected. The tunnel URL change
 docker build -t mcp-gaia-x .
 docker run --rm -p 8000:8000 mcp-gaia-x
 ```
+
+Connected the Gaia-X MCP server in ChatGPT Work:
+
+![ChatGPT Work showing the connected mcp-gaia-x connector](<Screenshot 2026-09-25 141813.png>)
+
+Connected the Gaia-X MCP server in Claude:
+
+![Claude Work showing the connected mcp-gaia-x connector](image.png)
