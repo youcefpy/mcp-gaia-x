@@ -25,6 +25,7 @@ from mcp_gaia_x.tools.analyze_service import (
 from mcp_gaia_x.tools.explanation import explain_validation_results
 from mcp_gaia_x.tools.validation import validate_self_description
 from mcp_gaia_x.tools.vc import fetch_gaiax_vc, validate_gaiax_vc
+from mcp_gaia_x.tools.vp import vp_create, vp_inspect, vp_validate
 
 mcp = FastMCP("Gaia-X Compliance Validator")
 
@@ -138,6 +139,31 @@ mcp.tool(
         "structure. This does not verify its proof signature or the truth of its claims."
     )
 )(fetch_gaiax_vc)
+
+
+mcp.tool(
+    description=(
+        "Create an unsigned Gaia-X Verifiable Presentation from inline credentials "
+        "or a JSON file. Optionally write the presentation to a file; otherwise "
+        "return it with a summary. This does not create or verify a presentation proof."
+    )
+)(vp_create)
+
+mcp.tool(
+    description=(
+        "Check the structure of an in-memory Gaia-X Verifiable Presentation or one "
+        "loaded from a JSON file, and return validation errors or a summary. "
+        "This does not verify signatures or access the network."
+    )
+)(vp_validate)
+
+mcp.tool(
+    description=(
+        "Summarize a Gaia-X Verifiable Presentation supplied in memory or from a "
+        "JSON file, including its holder, credential count, credential types, "
+        "issuers, and whether it has a presentation proof."
+    )
+)(vp_inspect)
 
 # prompt
 def lambda_handler():
