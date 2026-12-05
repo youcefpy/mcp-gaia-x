@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from pydantic import BaseModel
 
 from mcp_gaia_x.tools import vp as vp_tools
@@ -149,3 +150,11 @@ def test_vp_create_returns_model_validation_errors(monkeypatch):
 
     assert result["ok"] is False
     assert result["errors"]
+
+
+def test_vp_loader_requires_exactly_one_input():
+    with pytest.raises(ValueError, match="provide vp or vp_path"):
+        vp_tools._load(None, None, "vp")
+
+    with pytest.raises(ValueError, match="provide only one of vp or vp_path"):
+        vp_tools._load({}, "vp.json", "vp")

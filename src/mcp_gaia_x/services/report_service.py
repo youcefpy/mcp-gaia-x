@@ -1,6 +1,6 @@
 """Build a stable report object from SHACL validation output."""
 
-from rdflib import Graph, Namespace, RDF
+from rdflib import RDF, Graph, Namespace
 
 SH = Namespace("http://www.w3.org/ns/shacl#")
 

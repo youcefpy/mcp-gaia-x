@@ -12,6 +12,7 @@ dependencies = [
     "fastmcp>=4.2.6",
     "httpx>=0.29.0",
     "mcp[cli]>=2.3.0",
+    "mypy>=2.4.1",
     "pydantic>=2.14.4",
     "pymupdf>=2.2",
     "pyshacl>=0.30.1",
@@ -21,7 +22,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.3.0"]
+dev = [
+    "pytest>=8.3.0",
+]
 
 [project.scripts]
 mcp-gaia-x = "mcp_gaia_x:main"

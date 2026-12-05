@@ -34,6 +34,14 @@ Run the test suite before opening a pull request:
 uv run pytest
 ```
 
+Run mypy from the project environment so it can find the application's dependencies:
+
+```powershell
+uv run mypy src/mcp_gaia_x
+```
+
+`uvx mypy` runs mypy in an isolated tool environment and cannot see this project's installed libraries, so it reports them as missing imports.
+
 If a change depends on external services, describe any required network access and keep tests deterministic by mocking those services where practical.
 
 ## Open a pull request
