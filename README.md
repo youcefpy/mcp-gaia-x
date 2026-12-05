@@ -105,3 +105,7 @@ Connected the Gaia-X MCP server in ChatGPT Work:
 Connected the Gaia-X MCP server in Claude:
 
 ![Claude Work showing the connected mcp-gaia-x connector](image.png)
+
+Connected the Gaia-X MCP server in Mistral Work:
+
+![Mistral Work showing the connected mcp-gaia-x connector](image-1.png)
