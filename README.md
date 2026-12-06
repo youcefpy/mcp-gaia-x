@@ -27,14 +27,28 @@ Connect an MCP client to the server (`http://127.0.0.1:8000/mcp` locally), then 
 | `evaluate_criterion` | Return the supplied assessment for one cloud criterion ID. | `{"criterion_id": "criterion-id", "service_data": {"criteria": {"criterion-id": "compliant"}}}` |
 | `get_compliance_report` | Retrieve an analysis report created earlier in this server process. | `{"analysis_id": "id-returned-by-analyze_service"}` |
 | `validate_gaiax_vc` | Check a Gaia-X Verifiable Credential supplied as a JSON string. | `{"vc_json": "{\"type\":[\"VerifiableCredential\"]}"}` |
-| `fetch_gaiax_vc` | Fetch a credential from a URL and check its structure. | `{"url": "https://example.com/credential.json"}` |
-| `vp_create` | Bundle credentials into an unsigned Verifiable Presentation. Pass `credentials` inline or use `path` for a JSON file containing a list. Set `output_path` to write the result to a file. | `{"holder": "did:web:example.com", "credentials": [{"type": ["VerifiableCredential"]}]}` |
-| `vp_validate` | Check a presentation's structure, supplied as `vp` or loaded from `vp_path`. | `{"vp": {"@context": ["https://www.w3.org/2018/credentials/v1"], "type": ["VerifiablePresentation"], "verifiableCredential": []}}` |
-| `vp_inspect` | Return a summary of a presentation supplied as `vp` or loaded from `vp_path`. | `{"vp": {"@context": ["https://www.w3.org/2018/credentials/v1"], "type": ["VerifiablePresentation"], "verifiableCredential": []}}` |
+| `fetch_gaiax_vc` | Fetch a credential from an operator-allowlisted HTTPS host and check its structure. | `{"url": "https://credentials.example.org/credential.json"}` |
+| `vp_create` | Bundle credentials into an unsigned Verifiable Presentation. Pass `credentials` inline or use `path` for a JSON file in the configured VP files directory. Set `output_path` to write the result there. | `{"holder": "did:web:example.com", "credentials": [{"type": ["VerifiableCredential"]}]}` |
+| `vp_validate` | Check a presentation's structure, supplied as `vp` or loaded from `vp_path` in the configured VP files directory. | `{"vp": {"@context": ["https://www.w3.org/2018/credentials/v1"], "type": ["VerifiablePresentation"], "verifiableCredential": []}}` |
+| `vp_inspect` | Return a summary of a presentation supplied as `vp` or loaded from `vp_path` in the configured VP files directory. | `{"vp": {"@context": ["https://www.w3.org/2018/credentials/v1"], "type": ["VerifiablePresentation"], "verifiableCredential": []}}` |
 
 Replace the example criterion ID and evidence with values appropriate to your data. For validation calls, provide a complete document that meets the tool's input schema; the short examples above show the argument shape rather than guaranteed-valid credentials. SHACL results and the analysis report organize supplied data; they are not legal or certification decisions.
 
-**VC and VP validation note:** These tools check credential and presentation structure but skip JWS signature verification. DID resolvability checks can contact an external DID resolver. Direct Pydantic model validation still verifies JWS signatures when given a public key in its validation context.
+**VC and VP validation note:** These tools check credential and presentation structure but skip JWS signature verification. DID resolvability checks can contact an external DID resolver. Direct Pydantic model validation checks the compact JWS token's signature when given a public key in its validation context. That check does not prove that the token payload covers the credential's claims or that the key corresponds to `verificationMethod`; do not treat it as full VC proof verification.
+
+### Network and file access controls
+
+JSON-LD validation accepts inline `@context` objects only. Remote context URLs and `@import` are rejected so parsing cannot fetch arbitrary context documents.
+
+VP file tools are confined to `./vp_files` under the server's working directory by default. Set `MCP_VP_FILES_DIR` to choose another operator-controlled directory. Pass relative paths such as `credentials.json`; paths outside that directory are rejected.
+
+VC fetching is disabled until the operator configures exact allowed hostnames. For example, in PowerShell:
+
+```powershell
+$env:MCP_VC_FETCH_ALLOWED_HOSTS = "credentials.example.org,registry.example.org"
+```
+
+Only HTTPS on port 443 is accepted, and redirect destinations are checked against the same allowlist. Do not allowlist hosts you do not trust.
 
 ### Resources
 

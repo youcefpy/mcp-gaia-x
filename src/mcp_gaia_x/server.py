@@ -135,8 +135,10 @@ mcp.tool(
 )(validate_gaiax_vc)
 mcp.tool(
     description=(
-        "Fetch a Verifiable Credential from a URL and check its Gaia-X credential "
-        "structure. This does not verify its proof signature or the truth of its claims."
+        "Fetch a Verifiable Credential from an HTTPS host configured in "
+        "MCP_VC_FETCH_ALLOWED_HOSTS and check its Gaia-X credential structure. "
+        "Redirects are restricted to the same allowlist. This does not verify its "
+        "proof signature or the truth of its claims."
     )
 )(fetch_gaiax_vc)
 
@@ -144,7 +146,8 @@ mcp.tool(
 mcp.tool(
     description=(
         "Create an unsigned Gaia-X Verifiable Presentation from inline credentials "
-        "or a JSON file. Optionally write the presentation to a file; otherwise "
+        "or a JSON file inside MCP_VP_FILES_DIR (./vp_files by default). Optionally "
+        "write the presentation to a file in that same directory; otherwise "
         "return it with a summary. This does not create or verify a presentation proof."
     )
 )(vp_create)
@@ -152,7 +155,8 @@ mcp.tool(
 mcp.tool(
     description=(
         "Check the structure of an in-memory Gaia-X Verifiable Presentation or one "
-        "loaded from a JSON file, and return validation errors or a summary. "
+        "loaded from MCP_VP_FILES_DIR (./vp_files by default), and return validation "
+        "errors or a summary. "
         "This skips JWS signature verification; DID resolvability checks may contact "
         "an external resolver."
     )
@@ -161,7 +165,8 @@ mcp.tool(
 mcp.tool(
     description=(
         "Summarize a Gaia-X Verifiable Presentation supplied in memory or from a "
-        "JSON file, including its holder, credential count, credential types, "
+        "JSON file inside MCP_VP_FILES_DIR (./vp_files by default), including its "
+        "holder, credential count, credential types, "
         "issuers, and whether it has a presentation proof."
     )
 )(vp_inspect)

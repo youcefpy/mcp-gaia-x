@@ -1,4 +1,9 @@
+import asyncio
+import ipaddress
 import json
+import os
+import socket
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from pydantic import ValidationError
@@ -36,8 +41,56 @@ def validate_gaiax_vc(vc_json: str) -> dict:
 
 
 async def fetch_gaiax_vc(url: str) -> dict:
-    """Download a VC from a resolvable URI, then validate its structure."""
-    async with httpx.AsyncClient(timeout=10, follow_redirects=True) as client:
-        r = await client.get(url)
-        r.raise_for_status()
+    """Fetch a VC from an HTTPS host in MCP_VC_FETCH_ALLOWED_HOSTS, then check structure."""
+    allowed_hosts = {
+        host.strip().lower().rstrip(".")
+        for host in os.environ.get("MCP_VC_FETCH_ALLOWED_HOSTS", "").split(",")
+        if host.strip()
+    }
+    if not allowed_hosts:
+        raise ValueError("VC fetching is disabled; configure MCP_VC_FETCH_ALLOWED_HOSTS")
+
+    async def check_url(candidate: str) -> None:
+        parts = urlsplit(candidate)
+        hostname = (parts.hostname or "").lower().rstrip(".")
+        if (
+            parts.scheme != "https"
+            or not hostname
+            or parts.username is not None
+            or parts.password is not None
+            or (parts.port is not None and parts.port != 443)
+            or hostname not in allowed_hosts
+        ):
+            raise ValueError("VC URL must use HTTPS and an explicitly allowed host")
+        try:
+            addresses = await asyncio.get_running_loop().getaddrinfo(
+                hostname,
+                parts.port or 443,
+                type=socket.SOCK_STREAM,
+            )
+        except socket.gaierror as error:
+            raise ValueError("VC host could not be resolved") from error
+        if not addresses or any(
+            not ipaddress.ip_address(address[4][0]).is_global
+            for address in addresses
+        ):
+            raise ValueError("VC host must resolve only to public IP addresses")
+
+    current_url = url
+    async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+        for redirect_count in range(4):
+            await check_url(current_url)
+            response = await client.get(current_url)
+            status_code = getattr(response, "status_code", 200)
+            if status_code in (301, 302, 303, 307, 308):
+                location = response.headers.get("location")
+                if not location or redirect_count == 3:
+                    raise ValueError("VC URL redirected too many times or without a location")
+                current_url = urljoin(current_url, location)
+                continue
+            response.raise_for_status()
+            r = response
+            break
+        else:
+            raise ValueError("VC URL redirected too many times")
     return validate_gaiax_vc(json.dumps(r.json()))

@@ -140,14 +140,28 @@ def test_validate_gaiax_vc_valid_and_invalid(monkeypatch):
 def test_fetch_gaiax_vc_downloads_and_validates(monkeypatch):
     from mcp_gaia_x.tools import vc
 
+    monkeypatch.setenv("MCP_VC_FETCH_ALLOWED_HOSTS", "example.com")
+
+    class Loop:
+        async def getaddrinfo(self, host, port, *, type):
+            assert host == "example.com"
+            assert port == 443
+            return [(None, None, None, None, ("93.184.216.34", port))]
+
+    monkeypatch.setattr(vc.asyncio, "get_running_loop", lambda: Loop())
+
     class Response:
+        status_code = 200
+        headers = {}
+
         def raise_for_status(self):
             pass
         def json(self):
             return {"credential": "payload"}
 
     class Client:
-        def __init__(self, **_kwargs): pass
+        def __init__(self, **kwargs):
+            assert kwargs["follow_redirects"] is False
         async def __aenter__(self): return self
         async def __aexit__(self, *_args): pass
         async def get(self, url):
@@ -157,3 +171,30 @@ def test_fetch_gaiax_vc_downloads_and_validates(monkeypatch):
     monkeypatch.setattr(vc.httpx, "AsyncClient", Client)
     monkeypatch.setattr(vc, "validate_gaiax_vc", lambda payload: {"valid": payload == '{"credential": "payload"}'})
     assert asyncio.run(vc.fetch_gaiax_vc("https://example.com/vc")) == {"valid": True}
+
+
+def test_fetch_gaiax_vc_requires_allowlisted_public_host(monkeypatch):
+    from mcp_gaia_x.tools import vc
+
+    monkeypatch.delenv("MCP_VC_FETCH_ALLOWED_HOSTS", raising=False)
+    with pytest.raises(ValueError, match="fetching is disabled"):
+        asyncio.run(vc.fetch_gaiax_vc("https://example.com/vc"))
+
+    monkeypatch.setenv("MCP_VC_FETCH_ALLOWED_HOSTS", "example.com")
+
+    class Loop:
+        async def getaddrinfo(self, *_args, **_kwargs):
+            return [(None, None, None, None, ("127.0.0.1", 443))]
+
+    monkeypatch.setattr(vc.asyncio, "get_running_loop", lambda: Loop())
+
+    class Client:
+        def __init__(self, **_kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *_args): pass
+        async def get(self, _url):
+            pytest.fail("private-address hosts must be rejected before the request")
+
+    monkeypatch.setattr(vc.httpx, "AsyncClient", Client)
+    with pytest.raises(ValueError, match="public IP addresses"):
+        asyncio.run(vc.fetch_gaiax_vc("https://example.com/vc"))

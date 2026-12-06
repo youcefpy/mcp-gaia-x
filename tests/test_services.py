@@ -225,6 +225,19 @@ def test_parse_jsonld_returns_rdf_graph():
     assert (URIRef("https://example.org/item"), URIRef("https://example.org/name"), Literal("sample")) in graph
 
 
+@pytest.mark.parametrize(
+    "document, message",
+    [
+        ({"@context": "https://example.org/context.jsonld", "@id": "https://example.org/item"}, "Remote JSON-LD @context"),
+        ({"@context": {"@import": "https://example.org/context.jsonld"}, "@id": "https://example.org/item"}, "@import"),
+        ({"@context": {"name": {"@id": "https://example.org/name", "@context": "https://example.org/nested.jsonld"}}}, "Remote JSON-LD @context"),
+    ],
+)
+def test_parse_jsonld_rejects_remote_contexts_and_imports(document, message):
+    with pytest.raises(ValueError, match=message):
+        parse_jsonld(document)
+
+
 def test_build_report_formats_shacl_validation_results():
     graph = Graph()
     result = URIRef("https://example.org/result")

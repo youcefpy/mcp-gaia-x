@@ -42,6 +42,7 @@ class VCProof(_VCBase):
     @field_validator("jws")
     @classmethod
     def check_validity_jws(cls, v: str, info: ValidationInfo) -> str:
+        """Check token signature only; verification does not bind it to VC claims."""
         # Structural validators may explicitly opt out of signature checking.
         if info.context and info.context.get("skip_jws_validation"):
             return v

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -8,8 +9,23 @@ from mcp_gaia_x.core.config import VC_CONTEXT_V1
 from mcp_gaia_x.models.vp import GaiaXVerifiablePresentation
 
 
+def _resolve_vp_file(path: str) -> Path:
+    """Resolve a VP file under the operator-controlled VP file directory."""
+    configured_root = os.environ.get("MCP_VP_FILES_DIR", "vp_files")
+    root = Path(configured_root).expanduser().resolve()
+    candidate = Path(path).expanduser()
+    if not candidate.is_absolute():
+        candidate = root / candidate
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(root)
+    except ValueError as error:
+        raise ValueError(f"VP files must be inside the configured directory: {root}") from error
+    return resolved
+
+
 def _load(obj: dict[Any,Any] | list[dict[Any,Any]] | None, path: str | None, what: str) -> Any:
-    """Accept inline JSON or a file path (keeps big payloads out of the LLM context)."""
+    """Accept inline JSON or a path inside the configured VP file directory."""
     
     if obj is not None and path is not None:
         raise ValueError(f"provide only one of {what} or {what}_path")
@@ -17,7 +33,7 @@ def _load(obj: dict[Any,Any] | list[dict[Any,Any]] | None, path: str | None, wha
         return obj
     if path is None:
         raise ValueError(f"provide {what} or {what}_path")
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(_resolve_vp_file(path).read_text(encoding="utf-8"))
  
 def _errors(e: ValidationError) -> list[dict]:
     return [{"loc": ".".join(map(str, x["loc"])), "msg": x["msg"]} for x in e.errors()]
@@ -62,7 +78,9 @@ def vp_create(
         return {"ok": False, "errors": _errors(e)}
     dumped = model.model_dump(by_alias=True, exclude_none=True, mode="json")
     if output_path:
-        Path(output_path).write_text(json.dumps(dumped, indent=2))
+        target = _resolve_vp_file(output_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(dumped, indent=2), encoding="utf-8")
         return {"ok": True, "written_to": output_path, "summary": _summary(model)}
     return {"ok": True, "vp": dumped, "summary": _summary(model)}
  

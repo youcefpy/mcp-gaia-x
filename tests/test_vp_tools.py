@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from pydantic import BaseModel
@@ -59,23 +60,26 @@ def test_vp_create_returns_presentation_and_summary(monkeypatch):
     assert model.received["type"] == ["VerifiablePresentation"]
 
 
-def test_vp_create_reads_credentials_file_and_writes_presentation(monkeypatch):
+def test_vp_create_reads_and_writes_files_inside_configured_directory(monkeypatch):
     _patch_valid_presentation(monkeypatch)
     credentials = [{"type": ["VerifiableCredential"], "issuer": "did:web:issuer.example"}]
     credentials_path = "credentials.json"
     output_path = "presentation.json"
+    root = Path.cwd() / "tests" / "fixtures"
+    monkeypatch.setenv("MCP_VP_FILES_DIR", str(root))
     written = {}
 
     def read_text(path, **_kwargs):
-        assert str(path) == credentials_path
+        assert path == root / credentials_path
         return json.dumps(credentials)
 
     def write_text(path, content, **_kwargs):
-        written["path"] = str(path)
+        assert path == root / output_path
         written["content"] = content
 
     monkeypatch.setattr(vp_tools.Path, "read_text", read_text)
     monkeypatch.setattr(vp_tools.Path, "write_text", write_text)
+    monkeypatch.setattr(vp_tools.Path, "mkdir", lambda *_args, **_kwargs: None)
 
     result = vp_tools.vp_create(
         "did:web:holder.example",
@@ -85,12 +89,13 @@ def test_vp_create_reads_credentials_file_and_writes_presentation(monkeypatch):
 
     assert result["ok"] is True
     assert result["written_to"] == output_path
-    assert written["path"] == output_path
     assert json.loads(written["content"])["verifiableCredential"] == credentials
 
 
 def test_vp_validate_reports_valid_presentation_from_file(monkeypatch):
     _patch_valid_presentation(monkeypatch)
+    root = Path.cwd() / "tests" / "fixtures"
+    monkeypatch.setenv("MCP_VP_FILES_DIR", str(root))
     vp_data = {
         "@context": ["https://www.w3.org/2018/credentials/v1"],
         "type": ["VerifiablePresentation"],
@@ -100,7 +105,11 @@ def test_vp_validate_reports_valid_presentation_from_file(monkeypatch):
         ],
     }
     vp_path = "vp.json"
-    monkeypatch.setattr(vp_tools.Path, "read_text", lambda _path, **_kwargs: json.dumps(vp_data))
+    monkeypatch.setattr(
+        vp_tools.Path,
+        "read_text",
+        lambda path, **_kwargs: json.dumps(vp_data) if path == root / vp_path else pytest.fail("unexpected path"),
+    )
 
     result = vp_tools.vp_validate(vp_path=vp_path)
 
@@ -158,3 +167,14 @@ def test_vp_loader_requires_exactly_one_input():
 
     with pytest.raises(ValueError, match="provide only one of vp or vp_path"):
         vp_tools._load({}, "vp.json", "vp")
+
+
+def test_vp_file_paths_cannot_escape_configured_directory(monkeypatch):
+    root = Path.cwd() / "tests" / "fixtures"
+    monkeypatch.setenv("MCP_VP_FILES_DIR", str(root))
+
+    with pytest.raises(ValueError, match="inside the configured directory"):
+        vp_tools._resolve_vp_file("../outside.json")
+
+    with pytest.raises(ValueError, match="inside the configured directory"):
+        vp_tools._resolve_vp_file(str(root.parent / "outside.json"))
