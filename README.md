@@ -112,9 +112,9 @@ docker build -t mcp-gaia-x .
 docker run --rm -p 8000:8000 mcp-gaia-x
 ```
 
-Connected the Gaia-X MCP server in ChatGPT Work:
+Connected the Gaia-X MCP server in Mistral Work:
 
-![ChatGPT Work showing the connected mcp-gaia-x connector](<Screenshot 2026-09-25 141813.png>)
+![Mistral Work showing the connected mcp-gaia-x connector](<Screenshot 2026-09-25 141813.png>)
 
 Connected the Gaia-X MCP server in Claude:
 
